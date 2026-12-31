@@ -7,7 +7,7 @@
 ## 功能概览
 
 - **成绩校验与 PTT / B30**：只读读取游戏成绩，校验谱面数据并计算 PTT 与 B30。
-- **桌面浮窗**：在游戏画面之外显示 PTT 顶栏（可隐藏）。
+- **游戏内 PTT 顶栏与桌面浮窗**：游戏内显示 PTT 顶栏（可隐藏）；编辑器里可选择是否让游戏内截图包含 PTT，关闭时改用桌面浮窗渲染。
 - **外观编辑器**：浏览器内编辑外观，支持游戏内 PTT 与 B30 图片两套独立布局、背景/人物插图/字体、裁剪、透明度、镜像与配色。
 - **B30 与完成表导出**：导出单张 B30（含 OVER FLOW 第 31–39 名）与完成表；有/无曲绘可选，重复文件名自动加序号，不覆盖旧图。
 - **游玩记录与永久收藏**：逐谱面历史最佳、永久最佳单局、永久收藏品（乐曲称号与曲包背景）。
@@ -16,7 +16,7 @@
 
 | 按键 | 作用 |
 | --- | --- |
-| `F5` | 打开/关闭外观与游玩记录编辑器 |
+| `F5` | 打开外观与游玩记录编辑器（已打开则前置窗口） |
 | `F6` | 显示/隐藏游戏内 PTT 顶栏 |
 | `F7` | 按当前保存的选项导出 B30 图片 |
 
@@ -76,14 +76,14 @@ pwsh -NoProfile -File tools\Check-FrozenRa150Bindings.ps1 -Root . -GameDir "D:\S
 自本适配起，官方曲名、曲师、曲包名、曲绘与曲包封面改为**运行时从本机游戏对象读取**，不再随仓库或插件包分发官方图片/文本资源：
 
 - 曲名、曲师、曲包名来自 `DataAccess.SongData`、`PackData`、`DynamicStringMapping`。
-- 曲绘优先用游戏自身的 `SongData._fcb(ref SongInfo, bool)`；若不可用，回退到 `_Hpb` 中的曲绘材质引用（`_ecb` → `mainTexture`）。
+- 曲绘优先用游戏自身的 `SongData._fcb(ref SongInfo, bool)`；若取不到，回退到 `_Hpb` 中由 `_ecb` 解析出的曲绘材质（`mainTexture`）。
 - 曲包封面来自 `PackSelectSceneAssets` 的材质贴图；运行时基础表 8 项，切到选包场景后通过 `Resources.FindObjectsOfTypeAll<PackSelectSceneAssets>()` 扫描到 10 项的完整视觉表（DLC 8/9）。
 - 图片经 `Graphics.Blit` → `RenderTexture` → `ReadPixels` → `GetPixels32` → GDI+ 内存位图转换，**不写盘**；读取失败时回退到原创占位图（`pack-placeholder.png`、`frozenra-art.png`）。
 - `const.json` 仍随包提供，因为小数定数不在游戏运行时数据中。
 
 ## 默认资源与许可
 
-- 仓库 `src\FrozenRA\Defaults\` 仅含 **18 个由 `seed.json` 引用的原创/OFL 资源文件**（`seed.json` 自身为清单，不列入哈希列表）：
+- 仓库 `src\FrozenRA\Defaults\` 共 19 个文件：`seed.json` 资源清单，以及其中列出的 **18 个原创/OFL 资源文件**：
   - 原创图像：`b30-scene.png`、`b30-grid.png`、`b30-triangles.png`、`frozenra-art.png`、`pack-placeholder.png`
   - 原创默认配置：`appearance/theme.json`、`const.json`、`constant-source.json`
   - 字体与许可：Oxanium Bold、Orbitron Bold、Rajdhani Bold、FrozenRA Completion Seal（Yuji Mai 子集），各附 SIL OFL 1.1 文本与来源说明
@@ -96,7 +96,7 @@ pwsh -NoProfile -File tools\Check-FrozenRa150Bindings.ps1 -Root . -GameDir "D:\S
 - 曲包视觉表在启动时为基础 8 项；切换到选包场景后才会扫描到完整 10 项（DLC 8/9 封面在此之前可能使用占位图）。
 - 60 秒空闲卸载缓存逻辑已接入（无渲染/请求、浮窗隐藏、编辑器关闭时清理运行时图片缓存），但**尚未有实机日志证据**（已验收的实机会话未覆盖 60 秒空闲）。
 - 未提供自动化测试工程；离线检查仅覆盖程序集绑定与资源完整性。
-- 曲名/曲师以游戏运行时数据为准，不再保证与旧版内置的 75/88 首 JSON 一致。
+- 曲名/曲师/曲包名以游戏运行时数据为准，不再使用旧版内置的 `catalog.json` / `song-localization.json` / `song-packs.json`。
 
 ## 致谢
 
