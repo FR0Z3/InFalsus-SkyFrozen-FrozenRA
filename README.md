@@ -4,10 +4,6 @@
 
 > 说明：仓库中的源码来自对 1.2.1 发布 DLL 的反编译与 1.5.0b 适配，功能主体沿用原 Mod；本适配只改了运行时绑定与资源读取方式。
 
-**Repository description (EN):** Unofficial FrozenRA adaptation for In Falsus 1.5.0b (BepInEx 6 IL2CPP): read-only PTT rating and Best 30 for reference only, persistent collectibles, completion tables, play records, and customizable in-game PTT bar and B30 layouts.
-
-**仓库简介（中文）：** 非官方的 FrozenRA 适配版（In Falsus 1.5.0b / BepInEx 6 IL2CPP）：只读 PTT 评级与 Best 30（仅供参考）、永久收藏品、完成表、游玩记录，以及可自定义的游戏内 PTT 顶栏与 B30 布局。
-
 ## 注意事项及免责声明
 > 本 Mod 提供的 Rating (Potencial, PTT) 、Best 30 成绩表仅供参考或娱乐用，不一定能够准确反应玩家水平。且与其他 Rating Mod 所提供的数据不一定完全一致。
 > 请勿拿本 Mod 生成的 B30 表或者 Rating (PTT) 去对其他玩家进行恶意行为（包括但不限于成绩霸）
