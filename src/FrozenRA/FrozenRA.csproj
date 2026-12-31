@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- FrozenRA 1.2.1 decompiled source, retargeted to In Falsus 1.5.0 interop (local personal use). -->
+  <PropertyGroup>
+    <AssemblyName>FrozenRA</AssemblyName>
+    <RootNamespace />
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+
+    <!-- Game reference roots. Override with -p:GameDir=... or BepInExDir/InteropDir/UnityLibDir. -->
+    <GameDir Condition="'$(GameDir)' == ''">E:\Misc\DSH-InFalsus-CHN-Translation\InFalsus-CHN-Translation\gameFolder</GameDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(GameDir)\BepInEx\core</BepInExDir>
+    <InteropDir Condition="'$(InteropDir)' == ''">$(GameDir)\BepInEx\interop</InteropDir>
+    <UnityLibDir Condition="'$(UnityLibDir)' == ''">$(GameDir)\BepInEx\unity-libs</UnityLibDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="FrozenRA.Editor.html.gz" />
+    <EmbeddedResource Include="FrozenRA.Editor.html.gz" LogicalName="FrozenRA.Editor.html.gz" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Defaults\**\*" CopyToOutputDirectory="PreserveNewest" LinkBase="Defaults" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(InteropDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(InteropDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(InteropDir)\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Addressables"><HintPath>$(InteropDir)\Unity.Addressables.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.ResourceManager"><HintPath>$(InteropDir)\Unity.ResourceManager.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(InteropDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(InteropDir)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(BepInExDir)\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Core"><HintPath>$(BepInExDir)\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>$(BepInExDir)\BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2Cppmscorlib"><HintPath>$(InteropDir)\Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Game"><HintPath>$(InteropDir)\Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Game.Data"><HintPath>$(InteropDir)\Game.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Game.Common"><HintPath>$(InteropDir)\Game.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Game.UI.Common"><HintPath>$(InteropDir)\Game.UI.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Game.Input"><HintPath>$(InteropDir)\Game.Input.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

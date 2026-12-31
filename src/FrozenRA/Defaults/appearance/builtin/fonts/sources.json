@@ -1,0 +1,38 @@
+[
+  {
+    "file": "Oxanium-Bold.ttf",
+    "source": "https://raw.githubusercontent.com/sevmeyer/oxanium/master/fonts/ttf/Oxanium-Bold.ttf",
+    "bytes": 28808,
+    "sha256": "15a44f661fd962c64cabe069a5f9f6fab85a412188f028d3e04da2ff917e37cc"
+  },
+  {
+    "file": "Orbitron-Bold.ttf",
+    "source": "https://raw.githubusercontent.com/theleagueof/orbitron/master/Orbitron%20Bold.ttf",
+    "bytes": 51900,
+    "sha256": "ed4acd72c6ef9ff4d1a2558ba72f2b85b411830a8aa2eb59f1c20b3a1127990c"
+  },
+  {
+    "file": "Rajdhani-Bold.ttf",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/Rajdhani-Bold.ttf",
+    "bytes": 400680,
+    "sha256": "691470dd3286a14e9677940d0bf75796179841ba5215cbda1a2c8910a3226afd"
+  },
+  {
+    "file": "Oxanium-OFL.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/oxanium/OFL.txt",
+    "bytes": 4384,
+    "sha256": "fe17c0f2581d71b4e1ea7e636e7f4877c29223e11bb1dd1a871e8c3f2a86336b"
+  },
+  {
+    "file": "Orbitron-OFL.txt",
+    "source": "https://raw.githubusercontent.com/theleagueof/orbitron/master/Open%20Font%20License.markdown",
+    "bytes": 4434,
+    "sha256": "e0dcb396bc35a553c0d7bd8e471434444834f2d3afe91cf40aab1dffe6a75ac1"
+  },
+  {
+    "file": "Rajdhani-OFL.txt",
+    "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/rajdhani/OFL.txt",
+    "bytes": 4373,
+    "sha256": "f62ef357d3a1c3d27edd35a6e1ba350e8a8d13499797964eeadefbf0b3b15d1f"
+  }
+]

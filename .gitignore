@@ -1,0 +1,15 @@
+# Build outputs
+/src/FrozenRA/bin/
+/src/FrozenRA/obj/
+*.user
+*.suo
+.vs/
+
+# Local work products (never distribute)
+/work/
+/reference/
+/.tools/
+*.log
+*.tmp
+gameFolder/
+BepInEx/

@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "preset": "poster",
+  "state": {
+    "mode": "overlay",
+    "selected": "art",
+    "accent": "#8979DC",
+    "outline": true,
+    "art": "frozenra",
+    "bg": "gradient",
+    "name": "Player",
+    "overlay": {
+      "bg": {
+        "x": 50,
+        "y": 50,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "geometric",
+        "color": "#F1EDF9",
+        "fontSize": 0
+      },
+      "art": {
+        "x": 81,
+        "y": 0,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "geometric",
+        "color": "#F1EDF9",
+        "fontSize": 0
+      },
+      "name": {
+        "x": 4,
+        "y": 9,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "geometric",
+        "color": "#F1EDF9",
+        "fontSize": 24
+      },
+      "rating": {
+        "x": 44,
+        "y": 9,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "oxanium",
+        "color": "#F1EDF9",
+        "fontSize": 38
+      },
+      "delta": {
+        "x": 44,
+        "y": 69,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "oxanium",
+        "color": "#9BFFD1",
+        "fontSize": 16
+      }
+    },
+    "b30": {
+      "bg": {
+        "x": 50,
+        "y": 50,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "geometric",
+        "color": "#F1EDF9",
+        "fontSize": 0
+      },
+      "art": {
+        "x": 3,
+        "y": 6,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "geometric",
+        "color": "#F1EDF9",
+        "fontSize": 0
+      },
+      "name": {
+        "x": 18,
+        "y": 17,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "geometric",
+        "color": "#FFFFFF",
+        "fontSize": 72
+      },
+      "rating": {
+        "x": 68,
+        "y": 9,
+        "scale": 100,
+        "opacity": 100,
+        "visible": true,
+        "mirror": false,
+        "font": "geometric",
+        "color": "#FFFFFF",
+        "fontSize": 48
+      },
+      "delta": {
+        "x": 6,
+        "y": 70,
+        "scale": 100,
+        "opacity": 100,
+        "visible": false,
+        "mirror": false,
+        "font": "oxanium",
+        "color": "#F1EDF9",
+        "fontSize": 0
+      }
+    },
+    "imageIds": {
+      "art": null,
+      "bg": null
+    },
+    "canvas": {
+      "overlay": {
+        "width": 420,
+        "height": 88,
+        "anchor": "top-center",
+        "screenX": 0,
+        "screenY": 24,
+        "panelScale": 100,
+        "columns": 5,
+        "gap": 18,
+        "cardFont": "geometric",
+        "cardColor": "#F1EDF9",
+        "cardScale": 100,
+        "textScale": 100,
+        "preserveFontSize": true,
+        "overlayStyle": "infalsus",
+        "includeInGameScreenshots": false
+      },
+      "b30": {
+        "width": 1800,
+        "height": 3240,
+        "columns": 3,
+        "gap": 44,
+        "cardFont": "geometric",
+        "cardColor": "#F1F3FF",
+        "cardScale": 100,
+        "anchor": "top-center",
+        "screenX": 0,
+        "screenY": 24,
+        "panelScale": 100,
+        "jacketGrades": true,
+        "jacketClearStates": true,
+        "jacketGlow": 70,
+        "b30Style": "arc",
+        "headerHeight": 8,
+        "showOverflow": true,
+        "exportTimestamp": true,
+        "backgroundStyle": "infalsus",
+        "artistScale": 125,
+        "difficultyScale": 125,
+        "scoreScale": 118
+      }
+    },
+    "b30Jackets": true,
+    "b30LayoutRevision": 1
+  },
+  "images": {},
+  "fonts": {},
+  "exportDirectory": "",
+  "interfaceLanguage": "zh",
+  "hotkeys": {
+    "editor": "F5",
+    "overlay": "F6",
+    "export": "F7"
+  },
+  "songTitleId": "",
+  "songTitleTier": "gold",
+  "packBackgroundId": "",
+  "packBackgroundTier": "static",
+  "packBackgroundVariant": "base"
+}
