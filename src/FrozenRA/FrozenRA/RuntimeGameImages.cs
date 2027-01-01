@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -66,6 +67,7 @@ internal static class RuntimeGameImages
 	private static readonly Dictionary<string, string> BaseToId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 	private static long _lastActivity = Environment.TickCount64;
 	private static long _lastTrim = Environment.TickCount64;
+	private static int _trimmedSinceTouch;
 	private static int _renderBusy;
 	private static int _mainThreadId = -1;
 	private static string _refsSignature;
@@ -73,7 +75,6 @@ internal static class RuntimeGameImages
 	private static int _packAssetsCount;
 	private static int _jacketRefCount;
 	private static PackSelectSceneAssets _packAssets;
-	private static long _nextPackScan;
 	private static int _lastLoggedPackCount = -1;
 
 	internal static bool Loaded { get; private set; }
@@ -85,6 +86,7 @@ internal static class RuntimeGameImages
 	internal static void Touch()
 	{
 		Interlocked.Exchange(ref _lastActivity, Environment.TickCount64);
+		Interlocked.Exchange(ref _trimmedSinceTouch, 0);
 	}
 
 	internal static void EnterRender()
@@ -133,18 +135,6 @@ internal static class RuntimeGameImages
 		if (access != null)
 		{
 			EnsureRefs(access);
-			long now = Environment.TickCount64;
-			if (now >= _nextPackScan && (_packAssets == null || (_packAssets.packToAssets?.Length ?? 0) < 10))
-			{
-				_nextPackScan = now + 1000;
-				if (TryPackAssetsFallback())
-				{
-					lock (Gate)
-					{
-						_packAssetsCount = _packAssets?.packToAssets?.Length ?? 0;
-					}
-				}
-			}
 		}
 		// Complete asynchronous Addressables loads on the main thread.
 		for (int n = InFlights.Count - 1; n >= 0; n--)
@@ -491,6 +481,15 @@ internal static class RuntimeGameImages
 			return null;
 		}
 		PackSelectSceneAssets assets = _packAssets ?? access.PackSelectSceneAssets;
+		if ((UnityEngine.Object)(object)assets == (UnityEngine.Object)null || (assets.packToAssets?.Length ?? 0) == 0)
+		{
+			// The previous table object may be destroyed when scenes reload. Refresh lazily only
+			// when a pack image is actually requested instead of rescanning every second.
+			if (TryPackAssetsFallback())
+			{
+				assets = _packAssets ?? assets;
+			}
+		}
 		if ((UnityEngine.Object)(object)assets == (UnityEngine.Object)null)
 		{
 			return null;
@@ -578,6 +577,7 @@ internal static class RuntimeGameImages
 	{
 		PackSelectSceneAssets best = null;
 		int bestCount = 0;
+		long scanStart = Stopwatch.GetTimestamp();
 		try
 		{
 			Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppArrayBase<PackSelectSceneAssets> all = Resources.FindObjectsOfTypeAll<PackSelectSceneAssets>();
@@ -610,6 +610,11 @@ internal static class RuntimeGameImages
 		catch (Exception ex)
 		{
 			Plugin.Logger?.LogWarning((object)("[Runtime] 查找曲包视觉实例失败: " + ex.GetType().Name + ": " + ex.Message));
+		}
+		long scanMs = (long)((Stopwatch.GetTimestamp() - scanStart) * 1000.0 / Stopwatch.Frequency);
+		if (scanMs >= 100)
+		{
+			Plugin.Logger?.LogInfo((object)("[Runtime] 曲包视觉表扫描耗时 " + scanMs + " ms（" + bestCount + " 项）"));
 		}
 		if (best != null && bestCount > 0)
 		{
@@ -1122,6 +1127,10 @@ internal static class RuntimeGameImages
 
 	internal static bool TryTrim(long now)
 	{
+		if (Volatile.Read(ref _trimmedSinceTouch) != 0)
+		{
+			return false;
+		}
 		if (now - Interlocked.Read(ref _lastTrim) < 1000)
 		{
 			return false;
@@ -1134,18 +1143,24 @@ internal static class RuntimeGameImages
 		{
 			return false;
 		}
-		if (DesktopOverlay.IsVisible || AppearanceHost.EditorOpen || PresentationState.Gameplay)
+		if (PresentationState.Gameplay || DesktopOverlay.IsVisible || AppearanceHost.EditorOpen)
 		{
-			// Gameplay counts as hidden/idle; wait until no pending requests and then allow.
-			if (!(PresentationState.Gameplay && !DesktopOverlay.IsVisible && !AppearanceHost.EditorOpen))
-			{
-				return false;
-			}
+			// Never trim on the main thread during gameplay: disposing GDI+ fonts can block for
+			// hundreds of milliseconds. Defer until the overlay is hidden and the game is idle
+			// outside gameplay with the editor closed.
+			return false;
 		}
+		Interlocked.Exchange(ref _trimmedSinceTouch, 1);
 		bool hadRuntimeCache = CacheCount != 0 || PngCacheCount != 0;
 		Interlocked.Exchange(ref _lastTrim, now);
+		long trimStart = Stopwatch.GetTimestamp();
 		ClearCaches();
 		AppearanceRenderer.TrimIdleCaches();
+		long trimMs = (long)((Stopwatch.GetTimestamp() - trimStart) * 1000.0 / Stopwatch.Frequency);
+		if (trimMs >= 100)
+		{
+			Plugin.Logger?.LogInfo((object)("[Runtime] 空闲裁剪耗时 " + trimMs + " ms"));
+		}
 		if (hadRuntimeCache)
 		{
 			Plugin.Logger?.LogInfo((object)"[Runtime] 空闲 60 秒且浮窗隐藏/编辑器关闭，已卸载运行时图片缓存");
@@ -1162,6 +1177,7 @@ public sealed class RuntimeGameBridge : MonoBehaviour
 	private long _nextRefresh;
 	private long _nextTrim;
 	private bool _initialized;
+	private bool _wasGameplay;
 	private DataAccess _access;
 
 	public RuntimeGameBridge(IntPtr pointer)
@@ -1179,17 +1195,29 @@ public sealed class RuntimeGameBridge : MonoBehaviour
 				_initialized = true;
 				Plugin.Logger?.LogInfo((object)"[Runtime] 运行时游戏资源桥已启动（主线程）");
 			}
+			bool gameplay = PresentationState.Gameplay;
+			if (_wasGameplay && !gameplay)
+			{
+				// Leaving gameplay restarts the idle timer so a deferred trim does not hit the
+				// main thread right as the results screen appears.
+				RuntimeGameImages.Touch();
+			}
+			_wasGameplay = gameplay;
 			if (now >= _nextRefresh)
 			{
 				_nextRefresh = now + 1000;
+				long refreshStart = Stopwatch.GetTimestamp();
 				_l._qI qI = _l._qI._gOb;
 				_access = qI?._pAb();
 				if (_access != null)
 				{
 					RuntimeGameData.Refresh(_access);
 				}
+				LogSlow("数据刷新", refreshStart);
 			}
+			long serviceStart = Stopwatch.GetTimestamp();
 			RuntimeGameImages.Service(_access);
+			LogSlow("图片/引用服务", serviceStart);
 			if (now >= _nextTrim)
 			{
 				_nextTrim = now + 1000;
@@ -1203,6 +1231,15 @@ public sealed class RuntimeGameBridge : MonoBehaviour
 				_nextWarning = DateTime.UtcNow.AddSeconds(10.0);
 				Plugin.Logger?.LogWarning((object)("[Runtime] 资源桥异常：" + ex.GetType().Name + ": " + ex.Message));
 			}
+		}
+	}
+
+	private static void LogSlow(string what, long start)
+	{
+		long ms = (long)((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency);
+		if (ms >= 100)
+		{
+			Plugin.Logger?.LogInfo((object)("[Runtime] 主线程 " + what + " 耗时 " + ms + " ms"));
 		}
 	}
 

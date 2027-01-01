@@ -97,7 +97,7 @@ pwsh -NoProfile -File tools\Check-FrozenRa150Bindings.ps1 -Root . -GameDir "D:\S
 
 - 曲名、曲师、曲包名来自 `DataAccess.SongData`、`PackData`、`DynamicStringMapping`。
 - 曲绘优先用游戏自身的 `SongData._fcb(ref SongInfo, bool)`；若取不到，回退到 `_Hpb` 中由 `_ecb` 解析出的曲绘材质（`mainTexture`）。
-- 曲包封面来自 `PackSelectSceneAssets` 的材质贴图；运行时基础表 8 项，切到选包场景后通过 `Resources.FindObjectsOfTypeAll<PackSelectSceneAssets>()` 扫描到 10 项的完整视觉表（DLC 8/9）。
+- 曲包封面来自 `PackSelectSceneAssets` 的材质贴图；运行时基础表为 8 项，仅在需要读取基础表之外的曲包（DLC 8/9）或原表对象已失效时，才通过 `Resources.FindObjectsOfTypeAll<PackSelectSceneAssets>()` 按需扫描 10 项完整视觉表，不再每秒轮询扫描。
 - 图片经 `Graphics.Blit` → `RenderTexture` → `ReadPixels` → `GetPixels32` → GDI+ 内存位图转换，**不写盘**；读取失败时回退到原创占位图（`pack-placeholder.png`、`frozenra-art.png`）。
 - `const.json` 仍随包提供，因为小数定数不在游戏运行时数据中。
 
@@ -113,8 +113,8 @@ pwsh -NoProfile -File tools\Check-FrozenRa150Bindings.ps1 -Root . -GameDir "D:\S
 ## 已知限制
 
 - 当前仅适配 **In Falsus 1.5.0b** 与其 BepInEx interop（BepinEx `6.0.794`）；其它游戏版本不保证可用。
-- 曲包视觉表在启动时为基础 8 项；切换到选包场景后才会扫描到完整 10 项（DLC 8/9 封面在此之前可能使用占位图）。
-- 60 秒空闲卸载缓存逻辑已接入（无渲染/请求、浮窗隐藏、编辑器关闭时清理运行时图片缓存），但**尚未有实机日志证据**（已验收的实机会话与 Live 真实目录运行均未覆盖 60 秒空闲）。
+- 曲包视觉表在启动时为基础 8 项；首次请求 DLC 8/9 曲包图时会按需扫描完整 10 项（在此之前可能使用占位图）。
+- 60 秒空闲卸载缓存逻辑已接入：仅在非打歌、无渲染/请求、浮窗隐藏、编辑器关闭且空闲满 60 秒后清理一次，每个空闲期只执行一次；打歌期间不执行裁剪，离开打歌时重新计时。2027-01-01 实机复测通过。
 - 未提供自动化测试工程；离线检查仅覆盖程序集绑定与资源完整性。
 - 曲名/曲师/曲包名以游戏运行时数据为准，不再使用旧版内置的 `catalog.json` / `song-localization.json` / `song-packs.json`。
 
